@@ -2,7 +2,7 @@
 
 <img width="640" src="assets/banner.png" alt="FakeModBlocker">
 
-A mod detection plugin that finds mods like Xaero's World Map and Replay Mod, and mod loaders like Fabric and Forge, when a player joins.
+A lightweight, fully customizable mod detection plugin that finds mods like Xaero's World Map and Replay Mod, and mod loaders like Fabric and Forge, when a player joins.
 
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/fakemodblocker?style=flat&color=2196f3&labelColor=0d2a4a&logo=modrinth&logoColor=white&label=downloads)](https://modrinth.com/plugin/fakemodblocker)
 [![Version](https://img.shields.io/modrinth/v/fakemodblocker?style=flat&color=2196f3&labelColor=0d2a4a&label=version)](https://modrinth.com/plugin/fakemodblocker/versions)
@@ -42,6 +42,8 @@ There are two detectors, and they catch different mods:
 | Set up in | `forbiddenList` | `extra-detections.sign-translation.mods` |
 | Actions | Kick | `NOTICE`, `KICK`, `BAN` or `IGNORE` per mod |
 
+The sign check opens a sign editor with translation keys and looks whether the client translates them. It needs a server API that can open sign editors. If yours does not have it, the plugin turns this check off by itself and everything else keeps working.
+
 Mods set to `NOTICE` or `IGNORE` never climb the escalation ladder.
 
 Known channels include `fml:hs` for Forge, `fabric:registry/sync` for Fabric and `xaeroworldmap` for Xaero's World Map. You can add any channel you like. `forbiddenList` takes channel names, not mod names: turn on `logger`, join once with the mod and copy the channel from the console.
@@ -50,7 +52,8 @@ Known channels include `fml:hs` for Forge, `fabric:registry/sync` for Fabric and
 
 - Escalation ladder that counts violations per player and mod: kick on the first and ban on the second by default, or warn first (off by default)
 - Discord messages through DiscordSRV (off by default)
-- English and Chinese messages included, add your own `messages_xx.yml` any time
+- English and Chinese messages included (`messages_en.yml` and `messages_cn.yml`, created on the first start), add your own `messages_xx.yml` any time
+- Changes apply with `/modblocker reload`, no restart needed
 - Hex colors like `&#00ffcc` on 1.16 and newer
 - Skips Bedrock players in the sign check
 - No required dependencies
@@ -59,7 +62,7 @@ Known channels include `fml:hs` for Forge, `fabric:registry/sync` for Fabric and
 
 1. Put the jar from [Modrinth](https://modrinth.com/plugin/fakemodblocker) into `plugins/`
 2. Start the server once, it creates `config.yml` and the language files
-3. Edit them, some mods are already in the list
+3. Edit them, some mods are already in the list and you can change them to fit your rules
 4. Run `/modblocker reload`
 
 ```yaml
@@ -102,7 +105,7 @@ Every option is explained in the [configuration guide](https://lostumbrella58.gi
 <details>
 <summary>Discord notifications</summary>
 
-Detections can be posted to a Discord channel through [DiscordSRV](https://www.spigotmc.org/resources/discordsrv.18494/). Nothing is bundled: the class that talks to DiscordSRV is only loaded when the feature is enabled and DiscordSRV is installed.
+Detections can be posted to a Discord channel through [DiscordSRV](https://www.spigotmc.org/resources/discordsrv.18494/). It is off by default and nothing is bundled, no HTTP client and no JDA. The single class that talks to DiscordSRV is loaded by reflection, and only when the feature is enabled and DiscordSRV is installed.
 
 ```yaml
 discord:
@@ -124,6 +127,9 @@ DiscordSRV handles the queue, rate limits and retries, so a slow Discord never d
 **Can this detect hacked clients like Vape or LiquidBounce?**
 No. Those clients often avoid using detectable plugin message channels. The plugin is best used to detect mod loaders like Fabric, Forge or Lunar, and mods with known translation keys on supported servers.
 
+**Is this an anti-cheat?**
+No, it detects mods, not cheating. Please don't rely on it as a complete solution.
+
 **Does the sign detection work on every version?**
 No, it needs the public sign editor API. If the server does not have it, FakeModBlocker skips that module and the rest keeps working. Not every single version has been tested.
 
@@ -136,7 +142,7 @@ More answers are in the [full FAQ](https://lostumbrella58.github.io/FakeModBlock
 | | Supported |
 |---|---|
 | Java | 21 or newer, on every Minecraft version |
-| Servers | Spigot, Paper, Purpur, Folia and PandaSpigot |
+| Servers | Spigot, Paper, Purpur, Folia (with its own scheduler) and PandaSpigot |
 | Minecraft | 1.8 to 1.21.11 and newer |
 | Optional | PacketEvents (catches channels earlier), DiscordSRV, Floodgate or Geyser-Spigot |
 
